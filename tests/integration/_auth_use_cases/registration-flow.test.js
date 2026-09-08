@@ -1,3 +1,4 @@
+import activation from 'models/activation';
 import orchestrator from 'tests/orchestrator.js';
 
 beforeAll(async () => {
@@ -8,6 +9,8 @@ beforeAll(async () => {
 });
 
 describe('Use Case Auth Registration Flow (all successful)', () => {
+  let createUserResponseBody;
+
   test('create user account', async () => {
     const resp = await fetch('http://localhost:3000/api/v1/users', {
       method: 'POST',
@@ -22,15 +25,33 @@ describe('Use Case Auth Registration Flow (all successful)', () => {
     });
     expect(resp.status).toBe(201);
 
-    const responseBody = await resp.json();
-    expect(responseBody).toEqual({
-      id: responseBody.id,
+    createUserResponseBody = await resp.json();
+    expect(createUserResponseBody).toEqual({
+      id: createUserResponseBody.id,
       username: 'AuthRegistrationFlow',
       email: 'auth.registration.flow@aurealab.com.br',
       features: ['read:activation_token'],
-      password: responseBody.password,
-      created_at: responseBody.created_at,
-      updated_at: responseBody.updated_at,
+      password: createUserResponseBody.password,
+      created_at: createUserResponseBody.created_at,
+      updated_at: createUserResponseBody.updated_at,
     });
   });
+
+  test('Recieve activation e-mail', async () => {
+    const lastEmail = await orchestrator.getLastEmail();
+
+    const activationToken = await activation.findOneByUserId(createUserResponseBody.id);
+
+    expect(lastEmail.sender).toBe('<contato@aurealab.com.br>');
+    expect(lastEmail.recipients[0]).toBe('<auth.registration.flow@aurealab.com.br>');
+    expect(lastEmail.subject).toBe('Ativação de conta');
+    expect(lastEmail.text).toContain('AuthRegistrationFlow');
+    expect(lastEmail.text).toContain(activationToken.id);
+  });
+
+  test('Activate account', () => {});
+
+  test('Login', () => {});
+
+  test('Get user information', () => {});
 });
