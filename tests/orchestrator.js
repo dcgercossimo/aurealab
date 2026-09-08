@@ -74,6 +74,11 @@ async function getLastEmail() {
   const emailListResponse = await fetch(`${emailHttpUrl}/messages`);
   const emailListBody = await emailListResponse.json();
   const lastEmail = emailListBody.pop();
+
+  if (!lastEmail) {
+    return null;
+  }
+
   const lastEmailResponse = await fetch(`${emailHttpUrl}/messages/${lastEmail.id}.plain`);
   const lastEmailBody = await lastEmailResponse.text();
   lastEmail.text = lastEmailBody;

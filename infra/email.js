@@ -11,6 +11,9 @@ const transporter = nodemailer.createTransport({
 });
 
 async function send(mailOptions) {
+  if (!mailOptions.from) {
+    mailOptions.from = 'Aurea Lab <contato@aurealab.com.br>';
+  }
   await transporter.sendMail(mailOptions);
 }
 
