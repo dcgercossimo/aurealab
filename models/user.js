@@ -110,7 +110,7 @@ async function findOneById(id) {
   const results = await database.query({
     text: `
       SELECT
-        id, username, email, password, created_at, updated_at
+        id, username, email, features, password, created_at, updated_at
       FROM
         users
       WHERE
@@ -127,7 +127,7 @@ async function findOneByUsername(username) {
   const results = await database.query({
     text: `
       SELECT
-        id, username, email, password, created_at, updated_at
+        id, username, email, features, password, created_at, updated_at
       FROM
         users
       WHERE
@@ -144,7 +144,7 @@ async function findOneByEmail(email) {
   const results = await database.query({
     text: `
       SELECT
-        id, username, email, password, created_at, updated_at
+        id, username, email, features, password, created_at, updated_at
       FROM
         users
       WHERE

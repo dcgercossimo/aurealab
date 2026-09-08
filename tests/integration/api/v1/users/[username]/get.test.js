@@ -18,10 +18,14 @@ describe('GET /api/v1/users[username]', () => {
       expect(response2.status).toBe(200);
 
       const responseBody2 = await response2.json();
+
+      console.log('responseBody2', responseBody2);
+
       expect(responseBody2).toEqual({
         id: responseBody2.id,
         username: 'MesmoCase',
         email: responseBody2.email,
+        features: [],
         password: responseBody2.password,
         created_at: responseBody2.created_at,
         updated_at: responseBody2.updated_at,
@@ -45,6 +49,7 @@ describe('GET /api/v1/users[username]', () => {
         id: responseBody2.id,
         username: 'CaseDiferente',
         email: responseBody2.email,
+        features: [],
         password: responseBody2.password,
         created_at: responseBody2.created_at,
         updated_at: responseBody2.updated_at,
