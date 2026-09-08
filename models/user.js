@@ -6,24 +6,29 @@ async function create(userInput) {
   await validateUniqueUsername(userInput.username);
   await validateUniqueEmail(userInput.email);
   await hashPasswordInObject(userInput);
+  injectDefaultFeaturesInObject(userInput);
 
   const newUser = await runInsertQuery(userInput);
   return newUser;
 
   async function runInsertQuery(userInput) {
-    const { username, email, password } = userInput;
+    const { username, email, password, features } = userInput;
     const results = await database.query({
       text: `
         INSERT INTO
-          users (username, email, password)
+          users (username, email, password, features)
         VALUES
-          ($1, LOWER($2), $3)
+          ($1, LOWER($2), $3, $4)
         RETURNING
           *
         ;`,
-      values: [username, email, password],
+      values: [username, email, password, features],
     });
     return results.rows[0];
+  }
+
+  function injectDefaultFeaturesInObject(userInput) {
+    userInput.features = ['read:activation_token'];
   }
 }
 
