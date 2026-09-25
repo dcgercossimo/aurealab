@@ -2,7 +2,7 @@ import database from 'infra/database';
 import email from 'infra/email';
 import webserver from 'infra/webserver';
 
-const EXPIRATION_TIME_IN_MILLISECONDS = 60 * 15 * 1000; // 15 minutes
+const EXPIRATION_TIME_IN_MILLISECONDS = 60 * 15 * 13000; // 15 minutes
 
 async function create(userId) {
   const expiresAt = new Date(Date.now() + EXPIRATION_TIME_IN_MILLISECONDS);
@@ -32,14 +32,14 @@ async function sendEmailToUser(user, activationToken) {
     subject: 'Ativação de conta',
     text: `Olá, ${user.username}! Ative sua conta através do link abaixo.
 
-${webserver.origin()}/new-account/activate/${activationToken.id}
+${webserver.origin()}/cadastro/activar/${activationToken.id}
 
 Atenciosamente,
 Equipe Aurea Lab`,
   });
 }
 
-async function findOneByUserId(userId) {
+async function findOneValidById(id) {
   const results = await database.query({
     text: `
       SELECT
@@ -47,10 +47,16 @@ async function findOneByUserId(userId) {
       FROM
         user_activation_tokens
       WHERE
-        user_id = $1
+        id = $1
+      AND
+        used_at IS NULL
+      AND
+        expires_at > NOW()
+      LIMIT
+        1
       ;
     `,
-    values: [userId],
+    values: [id],
   });
   return results.rows[0];
 }
@@ -58,7 +64,7 @@ async function findOneByUserId(userId) {
 const activation = {
   create,
   sendEmailToUser,
-  findOneByUserId,
+  findOneValidById,
 };
 
 export default activation;
