@@ -1,6 +1,7 @@
 import database from 'infra/database';
 import email from 'infra/email';
 import webserver from 'infra/webserver';
+import user from './user';
 
 const EXPIRATION_TIME_IN_MILLISECONDS = 60 * 15 * 13000; // 15 minutes
 
@@ -61,10 +62,40 @@ async function findOneValidById(id) {
   return results.rows[0];
 }
 
+async function markTokenAsUsed(activationTokenId) {
+  const usedActivationToken = await runUpdateQuery(activationTokenId);
+  return usedActivationToken;
+
+  async function runUpdateQuery(activationTokenId) {
+    const results = await database.query({
+      text: `
+        UPDATE
+          user_activation_tokens
+        SET
+          used_at = timezone('UTC', now()),
+          updated_at = timezone('UTC', now())
+        WHERE
+          id = $1
+        RETURNING
+          *
+        ;`,
+      values: [activationTokenId],
+    });
+    return results.rows[0];
+  }
+}
+
+async function activateUserByUserId(userId) {
+  const activatedUser = await user.setFeatures(userId, ['create:session']);
+  return activatedUser;
+}
+
 const activation = {
   create,
   sendEmailToUser,
   findOneValidById,
+  markTokenAsUsed,
+  activateUserByUserId,
 };
 
 export default activation;
