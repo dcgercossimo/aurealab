@@ -75,5 +75,8 @@
     "*.{js,jsx,ts,tsx}": [
       "eslint"
     ]
+  },
+  "engines": {
+    "node": "24"
   }
 }
