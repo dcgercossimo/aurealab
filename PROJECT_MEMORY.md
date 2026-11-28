@@ -10,7 +10,7 @@ Esta memória é um resumo mantido pelo agente. Antes de cada tarefa, confira a 
 
 ## Arquitetura e funcionalidades existentes na base
 
-- Aplicação Next.js 15.0.3 com Pages Router, React 18.3.1 e SWR. `pages/index.js` contém a página inicial; `/status` atualiza a situação do banco a cada dois segundos.
+- Aplicação Next.js 15.5.29 com Pages Router, React 18.3.1 e SWR. `pages/index.js` contém a página inicial; `/status` atualiza a situação do banco a cada dois segundos.
 - `pages/api/v1/status/index.js`: consulta a versão, o limite e as conexões ativas do PostgreSQL.
 - `pages/api/v1/migrations/index.js`: `GET` lista migrations pendentes e `POST` as executa. `models/migrator.js` usa `node-pg-migrate`, com histórico em `pgmigrations`; as duas migrations em `infra/migrations/` criam `users` e `sessions`.
 - `pages/api/v1/users/`: `POST` cria usuário; `GET` e `PATCH` em `/api/v1/users/[username]` consultam e alteram usuário. `models/user.js` verifica unicidade, normaliza e-mails e usa `models/password.js` para hash bcrypt com pepper.
@@ -45,6 +45,7 @@ Esta memória é um resumo mantido pelo agente. Antes de cada tarefa, confira a 
 
 - Os endpoints de criação, consulta e atualização de usuários retornam objetos que incluem o hash de senha; `GET /api/v1/user` também o retorna. A correção exige revisar as respostas e os testes que atualmente esperam esse campo.
 - Na base analisada, `PATCH /api/v1/users/[username]` e `POST /api/v1/migrations` não verificam autenticação ou autorização nos seus handlers. Avaliar proteção antes de exposição a usuários não confiáveis.
+- Em 2026-11-28, após atualizar Next.js e `shell-quote`, o npm informou 30 vulnerabilidades nas dependências, incluindo 21 altas e nenhuma crítica; uma auditoria anterior das dependências de produção apontou 10, sendo 8 altas. Avaliar as dependências afetadas, incluindo `nodemailer`, `node-pg-migrate` e o `postcss` transitivo, e a aplicabilidade dos alertas antes de atualizações adicionais.
 - O levantamento é estático: os testes de integração e o funcionamento dos serviços não foram executados nesta tarefa. Não há outras falhas confirmadas por execução registradas aqui.
 
 ## Próximos passos
@@ -54,6 +55,12 @@ Esta memória é um resumo mantido pelo agente. Antes de cada tarefa, confira a 
 - Atualizar esta memória junto com cada tarefa, removendo pendências resolvidas e registrando novas decisões e validações.
 
 ## Histórico de tarefas
+
+### 2026-11-28 — Correção do bloqueio de deploy
+
+- O deploy do commit `9906d63` compilou, mas a Vercel bloqueou a publicação pela versão Next.js 15.0.3 associada ao CVE-2025-66478. Atualizados `package.json` e `package-lock.json` para Next.js 15.5.29, preservando a alteração existente da versão do projeto para 1.1.0; a dependência transitiva de desenvolvimento `shell-quote` também foi atualizada para corrigir um alerta crítico.
+- Decisão: permanecer na linha Next.js 15 e React 18, compatíveis com o Pages Router existente. Referência: https://nextjs.org/blog/CVE-2025-66478. A publicação na Vercel deverá ser confirmada após o push.
+- Validação: build de produção e linters do projeto; verificação isolada do lockfile e execução simples do `concurrently`. Testes de integração não executados, pois o orquestrador pode apagar o schema do banco. A auditoria ainda apresenta as pendências registradas acima.
 
 ### 2026-11-28 — Atualização para Node.js 24
 
