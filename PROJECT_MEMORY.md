@@ -5,7 +5,7 @@ Esta memória é um resumo mantido pelo agente. Antes de cada tarefa, confira a 
 ## Estado inicial — 2026-11-27
 
 - Branch de trabalho: `memoria-persistente`, criada a partir de `main` no commit `31583b8`, que correspondia a `origin/main` na criação. O projeto é um treinamento do curso.dev.
-- A tag `snapshot-2026-11-27` aponta para `767acb3`, na branch `authorization`, e preserva uma versão posterior à base desta branch. Nela existem mudanças de ativação de usuários, permissões e Node.js 24; elas não fazem parte da `main` analisada aqui. Consulte o histórico ou o código dessa branch antes de reimplementar essas funcionalidades.
+- A tag `snapshot-2026-11-27` aponta para `767acb3`, na branch `authorization`, e preserva uma versão posterior à base desta branch. Nela existem mudanças de ativação de usuários e permissões que não fazem parte da base analisada aqui. Consulte o histórico ou o código dessa branch antes de reimplementar essas funcionalidades.
 - `.vscode/settings.json` já existia no diretório de trabalho; foi preservado e é ignorado pelo Git e pelo Prettier.
 
 ## Arquitetura e funcionalidades existentes na base
@@ -20,7 +20,7 @@ Esta memória é um resumo mantido pelo agente. Antes de cada tarefa, confira a 
 
 ## Desenvolvimento e validação
 
-- `.nvmrc` e os workflows de PR usam `lts/hydrogen` (Node.js 18). As dependências e scripts estão em `package.json`; o nome do pacote registrado é `aueralab`.
+- `.nvmrc` e `package.json` definem Node.js 24; os workflows de PR leem a versão de `package.json`. As dependências e scripts também estão nesse arquivo; o nome do pacote registrado é `aueralab`.
 - `npm run dev` inicia serviços, executa migrations e inicia o Next.js. `npm test` inicia os serviços e o servidor de desenvolvimento para os testes; os scripts `postdev` e `posttest` param os serviços do Compose. Confira se eles são compartilhados antes de usá-los.
 - **Os testes podem apagar dados:** `tests/orchestrator.js` executa `DROP SCHEMA public CASCADE` e recria o schema. Confirme que o banco configurado é exclusivo e descartável antes de executar testes de integração.
 - Outras verificações disponíveis: `npm run lint:prettier:check`, `npm run lint:eslint:check` e `npm run lint:secretlint:check`. Os workflows em `.github/workflows/` executam lint, commitlint e testes nos PRs.
@@ -54,6 +54,11 @@ Esta memória é um resumo mantido pelo agente. Antes de cada tarefa, confira a 
 - Atualizar esta memória junto com cada tarefa, removendo pendências resolvidas e registrando novas decisões e validações.
 
 ## Histórico de tarefas
+
+### 2026-11-28 — Atualização para Node.js 24
+
+- Atualizados `.nvmrc`, `package.json`, `package-lock.json` e os workflows de lint e testes para usar Node.js 24; os workflows obtêm a versão de `package.json`. Atualizada esta memória para refletir a configuração.
+- Validação: Prettier, ESLint e Secretlint passaram; `npm ci --dry-run --ignore-scripts --offline` passou com cópias isoladas dos arquivos de dependências, sem realizar instalação. A verificação de espaços do diff passou com `cr-at-eol`. Testes de integração não executados; pendências da aplicação permanecem as mesmas.
 
 ### 2026-11-28 — Preparação da publicação da branch
 
