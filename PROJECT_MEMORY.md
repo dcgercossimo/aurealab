@@ -59,7 +59,7 @@ Esta memória é um resumo mantido pelo agente. Antes de cada tarefa, confira a 
 ### 2026-11-28 — Correção do bloqueio de deploy
 
 - O deploy do commit `9906d63` compilou, mas a Vercel bloqueou a publicação pela versão Next.js 15.0.3 associada ao CVE-2025-66478. Atualizados `package.json` e `package-lock.json` para Next.js 15.5.29, preservando a alteração existente da versão do projeto para 1.1.0; a dependência transitiva de desenvolvimento `shell-quote` também foi atualizada para corrigir um alerta crítico.
-- Decisão: permanecer na linha Next.js 15 e React 18, compatíveis com o Pages Router existente. Referência: https://nextjs.org/blog/CVE-2025-66478. A publicação na Vercel deverá ser confirmada após o push.
+- Decisão: permanecer na linha Next.js 15 e React 18, compatíveis com o Pages Router existente. Referência: https://nextjs.org/blog/CVE-2025-66478. O status da Vercel no GitHub confirmou o deploy do commit `3059661` com sucesso.
 - Validação: build de produção e linters do projeto; verificação isolada do lockfile e execução simples do `concurrently`. Testes de integração não executados, pois o orquestrador pode apagar o schema do banco. A auditoria ainda apresenta as pendências registradas acima.
 
 ### 2026-11-28 — Atualização para Node.js 24
