@@ -2,3 +2,5 @@
 node_modules
 *.bkp
 .vscode/
+*.local
+docs/

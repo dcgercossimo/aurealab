@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Ranking Rifei — Natal Entre Amigos 2026</title>
+    <style>
+      :root {
+        --bg: #06172c;
+        --panel: #102743;
+        --panel2: #123457;
+        --stroke: #34597b;
+        --gold: #ffcc63;
+        --cyan: #36d9ff;
+        --green: #62ecc1;
+        --muted: #b1c7da;
+        --white: #f7fbff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--bg);
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: radial-gradient(ellipse at top, #123758 0%, #06172c 55%);
+        color: var(--white);
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 660px;
+        margin: 0 auto;
+        padding: 19px 16px 60px;
+      }
+      .main-title {
+        text-align: center;
+        font-size: 16px;
+        letter-spacing: 0.08em;
+        font-weight: 800;
+        color: var(--gold);
+        margin: 2px 0 16px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .tabs button {
+        min-height: 60px;
+        font-size: 15px;
+        line-height: 1.12;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .tabs button small {
+        display: block;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        text-transform: none;
+        margin-top: 5px;
+        opacity: 0.82;
+      }
+      button,
+      .upload {
+        font:
+          700 13px/1.25 Arial,
+          Helvetica,
+          sans-serif;
+        border: 1px solid #35638c;
+        background: linear-gradient(#173d67, #0a284c);
+        color: #f4faff;
+        border-radius: 13px;
+        padding: 12px 6px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      button:hover,
+      .upload:hover {
+        filter: brightness(1.14);
+      }
+      button:focus-visible,
+      .upload:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      button.on {
+        background: linear-gradient(150deg, #ffe8a1, #e7a92a);
+        color: #1b2635;
+        border-color: #fddd81;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 15px;
+      }
+      .controls button,
+      .controls .upload {
+        flex: 1 1 135px;
+        padding: 13px 10px;
+        text-align: center;
+      }
+      .upload {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .upload input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .upload:focus-within {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      #exportCurrent {
+        background: linear-gradient(#17694e, #0c4437);
+        border-color: #248f72;
+      }
+      #exportAll {
+        background: linear-gradient(#75551d, #553c14);
+        border-color: #b89137;
+      }
+      .preview {
+        background: #091f3a;
+        padding: 7px;
+        border: 1px solid #355979;
+        border-radius: 21px;
+        box-shadow: 0 24px 68px #0008;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 15px;
+        cursor: pointer;
+        aspect-ratio: 9/16;
+      }
+      .status {
+        padding: 12px 14px;
+        font-size: 12px;
+        color: #bad1e2;
+        text-align: center;
+        line-height: 1.5;
+      }
+      .status.error {
+        color: #ffbdab;
+      }
+      .bottom {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      .bottom button {
+        flex: 1;
+      }
+      .panel {
+        border: 1px solid #325b7c;
+        background: linear-gradient(150deg, #132f4f, #0b213c);
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 14px;
+      }
+      .panel h2 {
+        font-size: 18px;
+        margin: 0 0 11px;
+        color: var(--gold);
+      }
+      .panel p {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      #rankRows {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .rankrow {
+        display: grid;
+        grid-template-columns: 33px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 9px;
+        border-radius: 10px;
+        background: #142f4e;
+        padding: 11px 10px;
+      }
+      .rankrow .position {
+        color: var(--gold);
+        font-weight: 900;
+      }
+      .rankrow .person {
+        font-size: 13px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .rankrow .small {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .rankrow .sums {
+        text-align: right;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 900;
+      }
+      .rankrow .sums small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 400;
+        margin-top: 3px;
+      }
+      .pendingline {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        padding: 11px 0;
+        border-bottom: 1px solid #294b68;
+      }
+      .pendingline strong {
+        font-size: 12px;
+      }
+      .pendingline span {
+        font-size: 11px;
+        color: #d6baa0;
+      }
+      select {
+        width: 100%;
+        padding: 12px 10px;
+        background: #0b2340;
+        color: #fff;
+        border: 1px solid #4e6e89;
+        border-radius: 10px;
+      }
+      .help {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.55;
+        margin: 13px 2px;
+      }
+      #pendingPanel[hidden] {
+        display: none;
+      }
+      @media (max-width: 420px) {
+        .container {
+          padding: 12px 7px 40px;
+        }
+        .tabs button {
+          font-size: 12px;
+          padding: 11px 3px;
+        }
+        .tabs button small {
+          font-size: 9px;
+        }
+        .controls {
+          gap: 5px;
+        }
+        .controls button,
+        .controls .upload {
+          font-size: 12px;
+          padding: 12px 7px;
+        }
+        .preview {
+          padding: 4px;
+          border-radius: 13px;
+        }
+        canvas {
+          border-radius: 9px;
+        }
+      }
+      .csv-token {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0 0 12px;
+        font-size: 13px;
+      }
+      .csv-token input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #4e6e89;
+        border-radius: 10px;
+        color: #fff;
+        background: #0b2340;
+      }
+      .upload[hidden] {
+        display: none;
+      }
+      @media print {
+        .main-title,
+        .tabs,
+        .controls,
+        .bottom,
+        .status,
+        .help,
+        .csv-token,
+        #pendingPanel {
+          display: none !important;
+        }
+        .preview {
+          display: none;
+        }
+        .container {
+          padding: 0;
+          max-width: 100%;
+          margin: 0;
+        }
+        .panel {
+          display: block;
+          border: 0;
+          background: white;
+          color: black;
+          padding: 0;
+        }
+        .panel h2,
+        .rankrow .position {
+          color: black;
+        }
+        .rankrow {
+          background: white;
+          color: black;
+          border-bottom: 1px solid #ccc;
+          break-inside: avoid;
+        }
+        .rankrow .small,
+        .rankrow .sums small {
+          color: #333;
+        }
+        html,
+        body {
+          margin: 0;
+          background: #fff;
+          color: #000;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="main-title">RANKING RIFEI · NATAL ENTRE AMIGOS <span id="year"></span></div>
+      <nav class="tabs" aria-label="Selecionar ranking">
+        <button type="button" class="on" data-view="geral">Geral</button>
+      </nav>
+      <div class="csv-token">
+        <label for="csvToken">Token para carregar CSV</label>
+        <input type="password" id="csvToken" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="controls">
+        <label class="upload" id="rosterControl"
+          >Cadastrar equipes (HTML) <input type="file" id="rosterInput" accept=".html,text/html"
+        /></label>
+        <label class="upload"
+          >📄 Carregar CSV <input type="file" id="csvInput" accept=".csv,text/csv,text/plain"
+        /></label>
+        <button type="button" id="exportCurrent">⬇ Exportar JPG</button>
+        <button type="button" id="exportAll">⬇ Exportar 4 JPGs (ZIP)</button>
+      </div>
+      <div class="preview">
+        <canvas id="art" width="1080" height="1920" aria-label="Dashboard em formato vertical"></canvas>
+      </div>
+      <div id="status" class="status" role="status">Carregando a promoção...</div>
+      <div class="bottom">
+        <button type="button" id="togglePending">Conferir vínculos de afiliados</button
+        ><button type="button" id="printBtn">Imprimir / Salvar PDF</button>
+      </div>
+      <section id="rankPanel" class="panel">
+        <h2 id="rankTitle">Ranking detalhado</h2>
+        <div id="rankRows"></div>
+      </section>
+      <section id="pendingPanel" class="panel" hidden>
+        <h2>Afiliados ainda sem equipe confirmada</h2>
+        <p>
+          Selecione um participante somente quando tiver certeza de que é a mesma pessoa. Os registros desconhecidos não
+          serão atribuídos automaticamente.
+        </p>
+        <div id="pendingRows"></div>
+      </section>
+      <p class="help">
+        Os relatórios e vínculos são salvos na promoção. Para carregar um CSV, informe o token de validação. O primeiro
+        cadastro de equipes usa o HTML original.
+      </p>
+    </div>
+    <script src="/natal-entre-amigos/dashboard.js" defer></script>
+  </body>
+</html>
